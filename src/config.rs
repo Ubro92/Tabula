@@ -314,11 +314,14 @@ pub struct RamLedCfg {
     pub mode: String,
     /// Effect speed 0 (slow) ..= 4 (fast).
     pub speed: u8,
+    /// Switch the LEDs off just before the PC goes to standby / hibernation (the RAM stays powered
+    /// and would keep its colour). They come back on at wake-up.
+    pub sleep_off: bool,
 }
 
 impl Default for RamLedCfg {
     fn default() -> Self {
-        RamLedCfg { enabled: false, color: "FF5000".into(), brightness: 1.0, off: false, module_colors: vec![], module_leds: vec![], mode: "static".into(), speed: 2 }
+        RamLedCfg { enabled: false, color: "FF5000".into(), brightness: 1.0, off: false, module_colors: vec![], module_leds: vec![], mode: "static".into(), speed: 2, sleep_off: false }
     }
 }
 

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.18.0
+- RAM LEDs off in standby: new option "Spegni i LED quando il PC va in standby" (RAM page, off by default). Tabula asks Windows to be told before the PC sleeps or hibernates, switches the RAM LEDs off and sends the colours again on wake-up (the wake-up is now also signalled by Windows, so very short sleeps are caught too).
+
 ## 0.17.4
 - Resync after standby: Tabula now notices the wall clock jumping (PC woke up) and sends everything again (hub, motherboard, RAM; a few times, as devices are not always ready right after waking).
 - New "Risincronizza luci" button (Sincronizza luci page) and tray menu item to do the same by hand.

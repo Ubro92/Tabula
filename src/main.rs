@@ -273,14 +273,28 @@ fn engine_loop(path: &Path, cfg: Config, stop: &AtomicBool, tooltip: &Mutex<Stri
     let mut last_duty: Vec<(u8, u8)> = Vec::new();
 
     let mut last_wall = std::time::SystemTime::now();
+    tabula::power::register();
+    tabula::power::set_wanted(ram_cfg.enabled && ram_cfg.sleep_off);
     while !stop.load(Ordering::SeqCst) {
+        // About to sleep: switch the RAM LEDs off (the RAM stays powered and would keep glowing).
+        if tabula::power::suspend_pending() {
+            if ram_cfg.enabled && ram_cfg.sleep_off {
+                info!("going to standby: switching the RAM LEDs off");
+                live_ram = None;
+                let off = tabula::config::RamLedCfg { off: true, mode: "static".into(), ..ram_cfg.clone() };
+                if let Err(e) = tabula::ram_led::apply(&off) {
+                    warn!("RAM LEDs (standby): {e:#}");
+                }
+            }
+            tabula::power::suspend_done();
+        }
         // Back from standby (the wall clock jumped; `Instant` may not count the sleep) or asked by
         // hand: the devices may have lost their state, so send everything again, a few times
         // because USB and SMBus devices are not always ready right after waking up.
         let wall = std::time::SystemTime::now();
         let gap = wall.duration_since(last_wall).unwrap_or_default();
         last_wall = wall;
-        let resumed = gap > Duration::from_secs(8).max(poll * 5);
+        let resumed = tabula::power::take_resumed() || gap > Duration::from_secs(8).max(poll * 5);
         if resumed || tabula::status::take_resync_request() {
             info!("{}: sending the lights again", if resumed { format!("resume from standby detected ({}s gap)", gap.as_secs()) } else { "resync requested".to_string() });
             runner.resync();
@@ -314,6 +328,7 @@ fn engine_loop(path: &Path, cfg: Config, stop: &AtomicBool, tooltip: &Mutex<Stri
                     poll = Duration::from_millis(c.poll_ms);
                     board_cfg = c.board_led.clone();
                     ram_cfg = c.ram_led.clone();
+                    tabula::power::set_wanted(ram_cfg.enabled && ram_cfg.sleep_off);
                     if c.mobo_fans {
                         hub.enable_mobo();
                         if let Some(s) = hub.sio() {
@@ -516,6 +531,9 @@ fn engine_loop(path: &Path, cfg: Config, stop: &AtomicBool, tooltip: &Mutex<Stri
         let deadline = Instant::now() + poll;
         while Instant::now() < deadline && !stop.load(Ordering::SeqCst) {
             std::thread::sleep(Duration::from_millis(50));
+            if tabula::power::event_pending() {
+                break;
+            }
             if base.follow_windows.enabled && (Instant::now() >= accent_next || (fade.is_some() && Instant::now() >= fade_next)) {
                 break;
             }

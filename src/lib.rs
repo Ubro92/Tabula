@@ -13,6 +13,7 @@ pub mod engine;
 pub mod filter;
 pub mod gui;
 pub mod log;
+pub mod power;
 pub mod profiles;
 pub mod ram_led;
 pub mod runner;

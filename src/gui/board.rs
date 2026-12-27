@@ -139,6 +139,7 @@ impl App {
             changed |= ui.checkbox(&mut r.enabled, "Gestisci i LED delle RAM con Tabula").changed();
             ui.weak("Per ora colore fisso. Solo controller ENE verificati (AUDA0-E6K5-0101); scrive solo i registri LED, mai l'SPD. Chiudi Armoury Crate / Aura Sync / HWiNFO.");
             if r.enabled {
+                changed |= ui.checkbox(&mut r.sleep_off, "Spegni i LED quando il PC va in standby").on_hover_text("La RAM resta alimentata in standby e tiene l'ultimo colore: Tabula la spegne un attimo prima di dormire, come Armoury Crate, e la riaccende al risveglio").changed();
                 let (cr, cg, cb) = crate::config::parse_hex_color(&r.color).unwrap_or((255, 80, 0));
                 let mut rgb = [cr, cg, cb];
                 ui.horizontal(|ui| {

@@ -2440,7 +2440,7 @@ dependencies = [
 
 [[package]]
 name = "tabula"
-version = "0.17.4"
+version = "0.18.0"
 dependencies = [
  "anyhow",
  "ctrlc",
