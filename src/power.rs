@@ -87,9 +87,10 @@ pub fn register() {
         0
     }
     const DEVICE_NOTIFY_CALLBACK: u32 = 2;
-    static PARAMS: Params = Params { callback, context: std::ptr::null_mut() };
+    // Windows copies the callback and context during the call, so a local is enough.
+    let params = Params { callback, context: std::ptr::null_mut() };
     let mut handle: *mut c_void = std::ptr::null_mut();
-    let rc = unsafe { PowerRegisterSuspendResumeNotification(DEVICE_NOTIFY_CALLBACK, &PARAMS, &mut handle) };
+    let rc = unsafe { PowerRegisterSuspendResumeNotification(DEVICE_NOTIFY_CALLBACK, &params, &mut handle) };
     if rc == 0 {
         crate::info!("standby notifications registered");
     } else {
